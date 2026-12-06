@@ -121,6 +121,13 @@ model_list:
       api_key: EMPTY
       allowed_openai_params: [reasoning_effort]
 
+  - model_name: qwen4-35b-a3b  # status: incubating
+    litellm_params:
+      model: openai/qwen4-35b-a3b
+      api_base: http://host.docker.internal:8233/v1
+      api_key: EMPTY
+      allowed_openai_params: [reasoning_effort]
+
   # === END GENERATED LOCAL BLOCK ===
 
   # Agents-A1 — InternScience 35B agentic MoE (⚠️ caveats; the agentic thinking-ON
