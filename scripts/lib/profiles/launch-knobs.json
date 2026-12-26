@@ -2415,6 +2415,23 @@
       },
       {
        "kind": "shell",
+       "compose": "models/deepseek-v4.1-flash-1214/qengine/compose/dual/qengine-ud-iq2xxs/dspark.yml",
+       "from": "^\\s*_think=\"\\$\\$\\{ENABLE_THINKING",
+       "to": "^\\s*echo \"\\[thinking\\] default enable_thinking=",
+       "accept": [
+        "true",
+        "false"
+       ],
+       "reject": [
+        "on",
+        "True",
+        "1",
+        "yes",
+        "off"
+       ]
+      },
+      {
+       "kind": "shell",
        "compose": "models/muse-glimmer-1.5-30b/qengine/compose/single/meta-qat-int4/dflash2.yml",
        "from": "^\\s*_think=\"\\$\\$\\{ENABLE_THINKING",
        "to": "^\\s*echo \"\\[thinking\\] default enable_thinking=",
@@ -3989,6 +4006,27 @@
       {
        "kind": "shell",
        "compose": "models/deepseek-v4.1-flash-1214/qengine/compose/multi4/qengine-ud-iq2xxs/dspark.yml",
+       "from": "^\\s*_reff=\"\\$\\$\\{REASONING_EFFORT",
+       "to": "^\\s*case \"\\$\\$_reff\" in",
+       "accept": [
+        "low",
+        "medium",
+        "high",
+        "xhigh",
+        "max"
+       ],
+       "reject": [
+        "none",
+        "off",
+        "minimal",
+        "HIGH",
+        "75",
+        "x"
+       ]
+      },
+      {
+       "kind": "shell",
+       "compose": "models/deepseek-v4.1-flash-1214/qengine/compose/dual/qengine-ud-iq2xxs/dspark.yml",
        "from": "^\\s*_reff=\"\\$\\$\\{REASONING_EFFORT",
        "to": "^\\s*case \"\\$\\$_reff\" in",
        "accept": [

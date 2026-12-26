@@ -194,7 +194,7 @@ run_test "C2 engine TP list: QEngine runs three cards, vLLM still may not" <<'PY
 from scripts.lib.profiles.compat import load_profiles, fits
 p = load_profiles()
 qe = p.engines["qengine"]
-assert qe.valid_tp_by_family == {"qwen35-dense": (1, 2, 3, 4), "qwen4exp": (2, 3, 4), "inkling2-loop-moe": (1, 2), "qwen4-moe": (1, 2), "deepseek41-moe": (3, 4), "muse-glimmer-swa-dense": (1, 2, 3)}, qe.valid_tp_by_family
+assert qe.valid_tp_by_family == {"qwen35-dense": (1, 2, 3, 4), "qwen4exp": (2, 3, 4), "inkling2-loop-moe": (1, 2), "qwen4-moe": (1, 2), "deepseek41-moe": (2, 3, 4), "muse-glimmer-swa-dense": (1, 2, 3)}, qe.valid_tp_by_family
 hw3 = [p.hardware["rtx-3090"]] * 3
 wl = p.workloads["multi-stream-tenant"]
 def c2(model, engine, tp, hw):
@@ -223,10 +223,12 @@ assert not c2("qwen4-35b-a3b", "qengine", 1, [p.hardware["rtx-3090"]]), c2("qwen
 assert not c2("qwen4-35b-a3b", "qengine", 2, hw3[:2]), c2("qwen4-35b-a3b", "qengine", 2, hw3[:2])
 bad = c2("qwen4-35b-a3b", "qengine", 3, hw3)
 assert bad and "valid_tp_by_family.qwen4-moe" in bad[0], bad
-# DeepSeek-V4.1-Flash-1214 on QEngine: three and four cards pass, two (refused at start upstream) are refused
+# DeepSeek-V4.1-Flash-1214 on QEngine: two (DSV4_NC=2, opt-in experimental since 2.7.1), three and four cards pass;
+# one card is outside its list and refused
 assert not c2("deepseek-v4.1-flash-1214", "qengine", 3, hw3), c2("deepseek-v4.1-flash-1214", "qengine", 3, hw3)
 assert not c2("deepseek-v4.1-flash-1214", "qengine", 4, hw3 + hw3[:1]), c2("deepseek-v4.1-flash-1214", "qengine", 4, hw3 + hw3[:1])
-bad = c2("deepseek-v4.1-flash-1214", "qengine", 2, hw3[:2])
+assert not c2("deepseek-v4.1-flash-1214", "qengine", 2, hw3[:2]), c2("deepseek-v4.1-flash-1214", "qengine", 2, hw3[:2])
+bad = c2("deepseek-v4.1-flash-1214", "qengine", 1, hw3[:1])
 assert bad and "valid_tp_by_family.deepseek41-moe" in bad[0], bad
 # an engine with no list keeps the model's: vLLM at tp=2 passes C2
 assert not c2("qwen3.8-27b", "vllm-stable", 2, hw3[:2])
