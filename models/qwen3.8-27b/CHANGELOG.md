@@ -2,6 +2,17 @@
 
 Dated history for Qwen3.8-27B configs in this repo. Append-only — add a new entry, don't rewrite past ones.
 
+## 2026-12-26 — llama.cpp pin v1.1.1 → release v1.2.0 (b13368)
+
+`llama-cpp-local` moves to release v1.2.0 (`ghcr.io/ggml-org/llama.cpp@sha256:e9f4537d…`, commit `7b923e60a`). This
+model's three llama.cpp composes (`dual-q8kxl`, `single-iq4xs`, `swift15-iq3s-mtp`) change only their image pin.
+
+`llamacpp/qwen38-27b-single-iq4xs` booted on it (MTP drafting) for the reasoning-effort claims: nothing changed since
+v1.1.0. A top-level `reasoning_effort: "none"` still renders as `xhigh`, and only `chat_template_kwargs
+{"enable_thinking": false}` turns thinking off. It was not benched. The other two were not booted: `dual-q8kxl`'s
+0.55 / 0.45 split was tuned before v1.2.0 made the draft context share its target's compute buffers
+(ggml-org/llama.cpp#34202), so check both cards' memory on its next boot. Notes: `docs/engines/changelogs/LLAMA_CPP.md`.
+
 ## 2026-12-06 — HyperQwen :sha-ecec722 (vLLM 0.34.0) for `vllm-hyperqwen/qwen38-27b-single-ultrafast`
 
 The `vllm-hyperqwen` pin moves from `:sha-3d6c954` (vLLM 0.33.0) to `:sha-ecec722` (`sha256:ba8e7ccc…`, commit
