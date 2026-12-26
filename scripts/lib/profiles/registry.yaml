@@ -10302,6 +10302,41 @@ entries:
     gateway: false
     serve_aliases: []
     required_sm: 8.6
+  qengine/deepseek41-flash-1214-dual:
+    origin: core
+    model: deepseek-v4.1-flash-1214
+    weights_variant: qengine-ud-iq2xxs
+    workload: long-ctx-single
+    engine: qengine
+    drafter: qengine-1214-dspark
+    spec_method: null
+    kv_format: bf16
+    act_format: 16bit
+    act8_capable: false
+    offload: engine
+    moe_cache: false
+    vision: false
+    host_ram_gb: 150
+    kv_offload: null
+    chat_template: native
+    tp: 2
+    max_ctx: 262144
+    max_num_seqs: 8
+    mem_util: null
+    compose_path: models/deepseek-v4.1-flash-1214/qengine/compose/dual/qengine-ud-iq2xxs/dspark.yml
+    requires_nvlink: false
+    requires_homogeneous_arch: false
+    required_engine_features: []
+    default_port: 8286
+    kvcalc_key: SKIP
+    status: incubating
+    status_note: "🐣 BOOTED 2026-12-26, incubating. DeepSeek-V4.1-Flash-1214 on two cards (DSV4_NC=2, opt-in since QEngine 2.7.1; experimental, contributed by wannagoxuf). This rig is a 3090 + 3090 Ti PCIe-P2P pair, i9-12900K, 152.78 GiB RAM, 260 / 240 W caps. Ready 105 s; bench.sh 24.39 / 29.47 tok/s narrative / code, prefill 1,135 / 1,633 at 10K / 90K, TTFT 64 / 61 ms, VRAM 23,764 / 23,656 MiB, RSS 130.5 GiB after bench and verify-full, swap PASS; verify-full 8 pass / 0 fail / 4 n/a (Genesis, no default thinking budget, DSV4 exposes no draft-counter API, text only). DSV4_STATS=1: 17,562 tokens over 7,588 passes =2.314 a pass, about 1.01 GB of host reads/token; 80% of pass time was CPU-lane time. That is far below upstream's 65 / 98 tok/s prose/code reference on two RTX 3090s and this rig's 75 / 91 on three cards: only 2,247 experts fit in VRAM versus 5,434 three-card. The compose ships DSV4_PD2=0 because QEngine's default PD2=1 aborts an idle 10,240-row prompt in step_engram.cuh:105 with an illegal GPU memory access; --prefill-chunk 4096 still issued a 10,240-row call and failed, while PD2=0 served 37,350 tokens. DSV4_CPU_THREADS=16 was slower (20.03 / 22.98); --no-dspark was about 2% different (23.61 / 26.14). host_ram_gb 150 is measured: MemAvailable fell 147.1 GB during the PD2=1 first boot and 147.7 GB during PD2=0 bench/verify from about 158.7 GB idle; the 126.77 GiB host expert plan plus guard margin and archive growth round to 150. Upstream's full setup recommends ~170 GB, and three/four-card boots measured 163-166 GB; with less RAM the engine keeps fewer host expert copies and reads the rarest from GGUF (slower, not an OOM kill). QEngine's DSV4 engine on its GGUF set (bpx03/DeepSeek-V4.1-Flash-1214-UD-IQ2_XXS-QEngine @33695158, 343.7 GB), DSpark, bf16 K/V, text only. Not on this model: logprobs, presence / frequency penalties. Effort: low 50, high/medium 75 default, max/xhigh 100; enable_thinking false is chat mode. Greedy output is not reproducible, and 2.7.1 can differ from 2.7.0. Owed before a promotion: verify-stress, soak, 8-pack, aider."
+    weights_companions:
+      - qengine-1214-dspark
+    gateway: false
+    serve_aliases: []
+    required_sm: 8.6
+    category: frontier
   qengine/deepseek41-flash-1214-multi3:
     origin: core
     model: deepseek-v4.1-flash-1214

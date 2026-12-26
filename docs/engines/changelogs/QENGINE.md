@@ -363,7 +363,7 @@ Sections named here as "above" or "below" (Thinking and effort, Disk cache, Sett
   - cards of different size no longer stop with `unspecified launch failure` at prompts of about 200 tokens or more (upstream #201).
 - **DeepSeek-V4.1-Flash:**
   - reads images with `--vision 1`: the encoder's weights are a separate 0.97 GB download, and it needs the `-vision` image, which we pin. Not wired in our slugs yet;
-  - runs on two cards as an experiment (`DSV4_NC=2`, about 170 GB of host RAM, the same as three cards; upstream on two RTX 3090s 98 / 65 tok/s code / prose). No slug here;
+  - runs on two cards as an experiment (`DSV4_NC=2`, about 170 GB of host RAM, the same as three cards; upstream on two RTX 3090s 98 / 65 tok/s code / prose). The `qengine/deepseek41-flash-1214-dual` slug landed on this pin;
   - could stop right after a start with `unspecified launch failure`; fixed, and the cause was in 2.7.0 too. The fix leaves room for three experts fewer on the first card, so the same greedy request can give another text than on 2.7.0.
 - **Flash-Next and Qwen4:**
   - drafts are also copied from the last replies when a new conversation asks for something similar (`FLASH_CORPUS`, on; kept in memory only). Upstream, the same code asked for again: Qwen4 on two cards 811 tok/s instead of 716, Flash-Next on three 763 instead of 484; other texts the same speed. Greedy texts can differ from 2.7.0 where two tokens are almost equally likely; `FLASH_CORPUS=0` gives 2.7.0's;
@@ -373,8 +373,9 @@ Sections named here as "above" or "below" (Thinking and effort, Disk cache, Sett
 - **Inkling-2-Mini:** `logprobs`, for the reply's text; such a reply runs without drafts.
 - **Steering:** a vector named in `QE_STEER` that also lies in `QE_STEER_DIR` was loaded twice and then not used; fixed.
 - **New settings, off by default and not forwarded by our composes:** `FLASH_ARCHIVE_MIN_TOKENS` and `M5_ARCHIVE_MIN_TOKENS` (short conversations stay out of the RAM archive), `--min-image-pixels`, `DSV4_CPU_ISA=skx`, `FLASH_KV_AUTO_1CARD`.
-- **Interfaces:** the three-card Glimmer compose passes one new name, `GLIMMER_ROUTE`. The vendored AutoRound converter still applies: `check-patches-on-image.py` passes on the 2.7.1 image.
-- **Booted** (2026-12-26, 230 W, each on its own boot through `switch.sh`, `bench.sh` then `verify-full`):
+- **Interfaces:** the three-card Glimmer compose passes one new name, `GLIMMER_ROUTE`; the new two-card DeepSeek compose passes `DSV4_NC=2` and forces `DSV4_PD2=0` (its default PD2=1 is defective on this rig). The vendored AutoRound converter still applies: `check-patches-on-image.py` passes on the 2.7.1 image.
+- **Booted** (2026-12-26; Glimmer at 230 W, the DeepSeek two-card boot at 260 / 240 W, each through `switch.sh`, `bench.sh` then `verify-full` on its own fresh boot):
   - `qengine/muse-glimmer-1.5-30b-single`, the one-slug rule's pick: 105.66 / 189.34 tok/s narrative / code (decode means; wall 104.93 / 185.30; CV 3.8 / 9.5 %), prefill 2,228 / 1,840 tok/s at 10K / 90K, TTFT 65 ms, 23,728 MiB. On 2.7.0: 109.45 / 191.84, prefill 2,240 / 1,869: within run-to-run spread. `verify-full` 10 pass, 0 fail, 2 n/a, vision 4/4.
   - `qengine/muse-glimmer-1.5-30b-multi3`, the slug this release changes most here: 285.23 / 488.86 (wall 283.02 / 478.51; CV 3.4 / 7.0 %), prefill 6,206 / 5,296, TTFT 27 ms, 23,810 / 16,518 / 23,800 MiB. On 2.7.0: 144.55 / 236.86. `verify-full` 10 pass, 0 fail, 2 n/a, vision 4/4.
+  - `qengine/deepseek41-flash-1214-dual`, added with this two-card experiment: ready 105 s, 24.39 / 29.47 tok/s narrative / code (wall 24.35 / 29.40; CV 1.2 / 4.7 %), prefill 1,135 / 1,633, TTFT 64 / 61 ms, 23,764 / 23,656 MiB, RSS 130.5 GiB after the two scripts, swap PASS. `verify-full` 8 pass, 0 fail, 4 n/a (Genesis, no default thinking budget, no draft-counter API, text only). The slug ships `DSV4_PD2=0`: the default split-prefill path aborts at 10,240+ tokens with an illegal GPU memory access.
   - No other QEngine slug was booted on 2.7.1.

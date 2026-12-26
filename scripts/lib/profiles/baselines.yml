@@ -1268,6 +1268,31 @@ baselines:
     tier: local
     # Owed before a promotion gate: verify-stress, soak-continuous, quality-test.sh.
 
+  qengine/deepseek41-flash-1214-dual:
+    # 2026-12-26 — the compose's defaults on its first boot through switch.sh on the pinned QEngine 2.7.1-vision image
+    # (3090 + 3090 Ti, PCIe P2P, 260 / 240 W, bf16 K/V, DSpark drafting, text only, 262144; ready 105 s). The compose
+    # forces DSV4_PD2=0: QEngine's default PD2=1 aborts an idle 10,240-token prefill with an illegal memory access in
+    # step_engram.cuh:105. bench.sh first, then verify-full.sh on the same boot (8 pass, 0 fail, 4 n/a: Genesis, no
+    # default thinking budget, DSV4 exposes no draft-counter API, text-only vision). Decode-class means; wall
+    # 24.35 / 29.40 (CV 1.2 / 4.7%). TTFT 64 / 61 ms. Only 2,247 of 15,360 routed experts fit in VRAM, versus 5,434
+    # on three cards here; DSV4_STATS=1 counted 17,562 tokens over 7,588 passes (2.314 tokens/pass), 670.3 s of pass
+    # time with 535.0 s in the AVX2 CPU lane, and about 1.01 GB of host reads per token. 23,764 / 23,656 MiB; server
+    # RSS 130.5 GiB after both scripts, no serving-process swap. Idle MemAvailable was about 158.7 GB decimal and
+    # fell to 11.68 GB during the initial PD2=1 probe/test sequence (147.1 GB), then to 10.40 GB during PD2=0 bench
+    # and prompt probing (147.7 GB); the host expert plan is 126.77 GiB. DSV4_CPU_THREADS=16 was slower (20.03 /
+    # 22.98 decode), and --no-dspark changed the mean by only about 2% (23.61 / 26.14). Owed before promotion:
+    # verify-stress, soak-continuous, quality-test.sh.
+    narr_tps: 24.39
+    code_tps: 29.47
+    ttft_ms: 64
+    prefill_tps: { 10k: 1135, 90k: 1633 }
+    date: 2026-12-26
+    engine_pin: "ghcr.io/bpx03/qengine@sha256:8998bcbc838f8ba531ea266a497b472029c49376839938840cd090ad219442a2"
+    rig: "2x3090-pcie"
+    power_cap_w: [260, 240]
+    submitted_by: "eddietheengineer"
+    tier: local
+
   qengine/deepseek41-flash-1214-multi3:
     # 2026-12-22 — the compose's defaults on its SECOND start through switch.sh on the pinned QEngine 2.6.1 image (GPUs
     # 0-2, 230 W, bf16 K/V, DSpark drafting, text only, 262144; ready 44 s; the first start, 56 s, converted the

@@ -173,7 +173,7 @@ weights:
       - UD-IQ2_XXS/DeepSeek-V4.1-Flash-1214-UD-IQ2_XXS-QE-00006-of-00007.gguf
       - UD-IQ2_XXS/DeepSeek-V4.1-Flash-1214-UD-IQ2_XXS-QE-00007-of-00007.gguf
     verify_glob: "UD-IQ2_XXS/DeepSeek-V4.1-Flash-1214-UD-IQ2_XXS-QE-0000[1-7]-of-00007.gguf"
-    manual_note: "🐣 QEngine's DeepSeek-V4.1-Flash-1214 set (bpx03; QEngine 2.5.0 on): Unsloth's UD-IQ2_XXS routed experts (IQ1_S to IQ3_XXS, 2.31 bits a weight, 165.3 GB), dense weights Q8_0, Engram tables Q6_K; 335.8 GB in seven files, plus the DSpark drafter beside them (qengine-1214-dspark). Three 24 GB cards and about 170 GB of free host RAM."
+    manual_note: "🐣 QEngine's DeepSeek-V4.1-Flash-1214 set (bpx03; QEngine 2.5.0 on): Unsloth's UD-IQ2_XXS routed experts (IQ1_S to IQ3_XXS, 2.31 bits a weight, 165.3 GB), dense weights Q8_0, Engram tables Q6_K; 335.8 GB in seven files, plus the DSpark drafter beside them (qengine-1214-dspark). Two (experimental since QEngine 2.7.1; the dual slug ships DSV4_PD2=0 because PD2=1 aborts at 10,240+ tokens), three or four 24 GB cards, and about 170 GB of free host RAM for the full setup. Measured two-card fall: 147.1-147.7 GB, so the dual slug declares a 150 GB launcher floor."
   qengine-1214-dspark:
     path: deepseek-v4.1-flash-1214-qengine-gguf/dspark
     # QEngine's DSpark drafter for the 1214 set (the author's conversion): the server reads it from <model dir>/../dspark,
